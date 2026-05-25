@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ОГЭ Тренажёр: Информатика | Подготовка к экзамену</title>
+    <!-- Chart.js CDN для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Highlight.js для подсветки синтаксиса в редакторе кода -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            color: #1a1a2e;
+        }
+        /* Адаптивный контейнер */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        /* Шапка сайта */
+        header {
+            background: white;
+            border-radius: 20px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #2c3e66;
+        }
+        .logo span {
+            color: #4a6fa5;
+            font-weight: normal;
+        }
+        nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        nav button {
+            background: none;
+            border: none;
+            padding: 8px 18px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        nav button:hover {
+            background: #eef2fa;
+        }
+        .active-nav {
+            background: #2c3e66 !important;
+            color: white !important;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #eef2fa;
+            padding: 5px 15px;
+            border-radius: 40px;
+        }
+        .btn {
+            background: #2c3e66;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .btn-outline {
+            background: white;
+            color: #2c3e66;
+            border: 1px solid #2c3e66;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        select, input {
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #ccc;
+        }
+        .task-list {
+            display: grid;
+            gap: 12px;
+        }
+        .task-item {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .task-item:hover {
+            background: #eef2fa;
+            transform: translateX(5px);
+        }
+        .stats-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            flex: 1;
+            text-align: center;
+        }
+        canvas {
+            max-height: 300px;
+            margin: 15px 0;
+        }
+        .code-editor {
+            background: #1e1e2f;
+            color: #fff;
+            padding: 15px;
+            border-radius: 16px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin: 15px 0;
+        }
+        textarea {
+            width: 100%;
+            font-family: monospace;
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid #ccc;
+        }
+        .answer-area {
+            margin-top: 20px;
+        }
+        .result-badge {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 16px;
+            background: #e9f7ef;
+            color: #2c6e3e;
+        }
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .app-container {
+                padding: 10px;
+            }
+        }
+        .hidden {
+            display: none;
+        }
+        .recommendation {
+            background: #fff8e7;
+            border-left: 5px solid #f4b942;
+            padding: 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <header>
+        <div class="logo">
+            <h1>📘 ОГЭ-Тренажёр: <span>Информатика</span></h1>
+        </div>
+        <nav id="navBar">
+            <button data-page="home">🏠 Главная</button>
+            <button data-page="catalog">📚 Каталог заданий</button>
+            <button data-page="exam">🎯 Экзамен</button>
+            <button data-page="stats">📊 Статистика</button>
+            <button data-page="profile">👤 Личный кабинет</button>
+            <button data-page="teacher" class="teacher-only hidden">👩‍🏫 Панель учителя</button>
+        </nav>
+        <div class="user-info">
+            <span id="userNameDisplay">Гость</span>
+            <button id="loginBtn" class="btn-outline btn">Войти</button>
+            <button id="logoutBtn" class="btn-outline btn hidden">Выйти</button>
+        </div>
+    </header>
+
+    <div id="pageContent"></div>
+</div>
+
+<script>
+    // ---------- Банк заданий (демо-версия, 16 заданий с примерами) ----------
+    const tasksDB = [];
+    for (let i = 1; i <= 16; i++) {
+        let topic = "Разное";
+        let difficulty = "Базовый";
+        if (i <= 4) topic = "Кодирование информации";
+        else if (i <= 8) topic = "Алгоритмизация";
+        else if (i <= 12) topic = "Моделирование и таблицы";
+        else topic = "Программирование";
+        if (i >= 13) difficulty = "Высокий";
+        else if (i >= 9) difficulty = "Повышенный";
+        
+        tasksDB.push({
+            id: i,
+            number: i,
+            topic: topic,
+            difficulty: difficulty,
+            text: `Задание №${i}: Это пример задания по теме "${topic}". Уровень сложности: ${difficulty}. Здесь могло бы быть полноценное условие с таблицами, схемами или кодом. Ваш ответ:`,
+            correctAnswer: (i % 10).toString(),
+            answerType: i <= 12 ? "short" : "program",
+            isSolvedByUser: false,
+            userAnswers: []
+        });
+    }
+    // Дополнительное задание №15/16 – программный пример
+    tasksDB[14].text = "Задание №15 (программирование): Напишите программу на Python, которая выводит 'Привет, ОГЭ!'.";
+    tasksDB[14].correctAnswer = "print('Привет, ОГЭ!')";
+    tasksDB[15].text = "Задание №16 (алгоритмы): Напишите программу, вычисляющую сумму чисел от 1 до N.";
+    tasksDB[15].correctAnswer = "n=int(input()); print(sum(range(1,n+1)))";
+    
+    // -------- Система пользователей (localStorage) --------
+    let currentUser = null;
+    let users = JSON.parse(localStorage.getItem("oge_users")) || [];
+    let sessions = JSON.parse(localStorage.getItem("oge_sessions")) || {}; // user: {progress, stats}
+    
+    function saveUsers() { localStorage.setItem("oge_users", JSON.stringify(users)); }
+    function saveSessions() { localStorage.setItem("oge_sessions", JSON.stringify(sessions)); }
+    
+    // Инициализация прогресса для пользователя
+    function initProgress(username) {
+        if (!sessions[username]) {
+            sessions[username] = {
+                solvedTasks: [],
+                attempts: {},
+                lastWeek: [],
+                completedExams: 0
+            };
+        }
+        // синхронизация с tasksDB
+        tasksDB.forEach(task => {
+            if (!sessions[username].attempts[task.id]) {
+                sessions[username].attempts[task.id] = { correct: 0, total: 0, lastAnswer: null };
+            }
+        });
+        saveSessions();
+    }
+    
+    function registerUser(login, email, pass) {
+        if (users.find(u => u.login === login)) return false;
+        users.push({ login, email, password: btoa(pass), role: "student" });
+        saveUsers();
+        initProgress(login);
+        return true;
+    }
+    function loginUser(login, pass) {
+        let user = users.find(u => u.login === login && atob(u.password) === pass);
+        if (user) {
+            currentUser = user;
+            if (!sessions[login]) initProgress(login);
+            return true;
+        }
+        return false;
+    }
+    
+    // Функция проверки ответа
+    function checkAnswer(taskId, userAnswer) {
+        let task = tasksDB.find(t => t.id === taskId);
+        if (!task) return false;
+        let isCorrect = (userAnswer.trim().toLowerCase() === task.correctAnswer.trim().toLowerCase());
+        if (currentUser) {
+            let stat = sessions[currentUser.login].attempts[taskId];
+            stat.total++;
+            if (isCorrect) stat.correct++;
+            stat.lastAnswer = userAnswer;
+            if (isCorrect && !sessions[currentUser.login].solvedTasks.includes(taskId)) {
+                sessions[currentUser.login].solvedTasks.push(taskId);
+            }
+            saveSessions();
+        }
+        return isCorrect;
+    }
+    
+    // Расчет статистики
+    function getUserStats() {
+        if (!currentUser) return { totalSolved: 0, percent: 0, perTask: [], rec: [] };
+        let att = sessions[currentUser.login].attempts;
+        let solved = sessions[currentUser.login].solvedTasks.length;
+        let totalTasks = tasksDB.length;
+        let percent = totalTasks ? (solved / totalTasks) * 100 : 0;
+        let perTask = [];
+        for (let i = 1; i <= 16; i++) {
+            let a = att[i] || { correct: 0, total: 0 };
+            perTask.push({ id: i, correct: a.correct, total: a.total, percent: a.total ? (a.correct / a.total) * 100 : 0 });
+        }
+        let recommendations = [];
+        perTask.forEach(t => { if (t.percent < 50 && t.total > 0) recommendations.push(`Задание №${t.id} — низкая успешность (${Math.round(t.percent)}%). Повторите тему.`); });
+        if (recommendations.length === 0) recommendations.push("Отлично! Продолжайте в том же духе.");
+        return { solved, totalTasks, percent, perTask, recommendations };
+    }
+    
+    // Рендер главной страницы
+    function renderHome() {
+        let stats = currentUser ? getUserStats() : null;
+        return `
+            <div class="card">
+                <h2>🚀 Добро пожаловать в тренажёр для подготовки к ОГЭ по информатике!</h2>
+                <p>Интерактивная платформа с актуальными заданиями, автоматической проверкой и статистикой прогресса.</p>
+                <button class="btn" id="goToCatalogBtn">📖 Начать подготовку</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><h3>📚 Доступно заданий</h3><p style="font-size:2rem;">${tasksDB.length}</p><small>№1–16 по спецификации 2025</small></div>
+                <div class="stat-card"><h3>👥 Активных учеников</h3><p style="font-size:2rem;">${users.length}</p><small>регистраций</small></div>
+                ${currentUser ? `<div class="stat-card"><h3>✅ Ваш прогресс</h3><p style="font-size:2rem;">${stats.solved}/${stats.totalTasks}</p><progress value="${stats.percent}" max="100" style="width:100%"></progress></div>` : `<div class="stat-card"><h3>🔐 Войдите</h3><p>чтобы видеть прогресс</p></div>`}
+            </div>
+            <div class="card"><h3>🔄 Последние обновления</h3><ul><li>➕ Добавлены задания по программированию (Python)</li><li>📊 Расширенная статистика и диаграммы</li><li>🎯 Режим "Экзамен" с таймером</li></ul></div>
+        `;
+    }
+    
+    // Каталог с фильтрами
+    function renderCatalog() {
+        let filterNumber = document.getElementById('filterNumber')?.value || '';
+        let filterTopic = document.getElementById('filterTopic')?.value || '';
+        let filterDiff = document.getElementById('filterDiff')?.value || '';
+        let filtered = tasksDB.filter(t => 
+            (filterNumber === '' || t.number == filterNumber) &&
+            (filterTopic === '' || t.topic === filterTopic) &&
+            (filterDiff === '' || t.difficulty === filterDiff)
+        );
+        let stats = currentUser ? getUserStats().perTask : [];
+        return `
+            <div class="card">
+                <h2>📋 Каталог заданий КИМ</h2>
+                <div class="filter-bar">
+                    <select id="filterNumber"><option value="">Все номера</option>${[...Array(16).keys()].map(i => `<option value="${i+1}">№${i+1}</option>`).join('')}</select>
+                    <select id="filterTopic"><option value="">Все темы</option><option>Кодирование информации</option><option>Алгоритмизация</option><option>Моделирование и таблицы</option><option>Программирование</option><option>Разное</option></select>
+                    <select id="filterDiff"><option value="">Любой уровень</option><option>Базовый</option><option>Повышенный</option><option>Высокий</option></select>
+                    <button class="btn" id="applyFilterBtn">Применить</button>
+                </div>
+                <div class="task-list">
+                    ${filtered.map(task => {
+                        let taskStat = stats.find(s => s.id === task.id);
+                        let success = taskStat && taskStat.total ? `${Math.round(taskStat.percent)}%` : '—';
+                        return `<div class="task-item" data-task-id="${task.id}">
+                            <div><strong>№${task.number}</strong> | ${task.topic} | ${task.difficulty}</div>
+                            <div>✅ Успешность: ${success} <button class="btn-outline btn solve-task-btn" data-id="${task.id}">Решать</button></div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    // Страница решения задания 
+    function renderTaskSolve(taskId) {
+        let task = tasksDB.find(t => t.id == taskId);
+        if (!task) return "<p>Задание не найдено</p>";
+        let isProgram = task.answerType === "program";
+        return `
+            <div class="card">
+                <h2>Задание №${task.number} (${task.topic})</h2>
+                <p><strong>Уровень сложности:</strong> ${task.difficulty}</p>
+                <div style="background:#f8fafc; padding:20px; border-radius:20px;">${task.text}</div>
+                <div class="answer-area">
+                    ${isProgram ? `<label>✍️ Введите код (Python):</label><textarea id="codeAnswer" rows="8" placeholder="print('Hello')"></textarea><button class="btn" id="runCodeBtn">▶ Запустить код</button><pre id="codeOutput" style="background:#eee; padding:10px; border-radius:12px;"></pre>` : `<input type="text" id="shortAnswer" placeholder="Ваш ответ" style="width:100%; padding:12px;">`}
+                    <button class="btn" id="submitAnswerBtn" style="margin-top:15px;">✅ Проверить</button>
+                    <div id="resultMsg"></div>
+                    <button class="btn-outline" id="explainBtn">📖 Показать пояснение</button>
+                    <div id="explanationArea" class="hidden"></div>
+                </div>
+                <button id="backToCatalog" style="margin-top:20px;">← Назад к каталогу</button>
+            </div>
+        `;
+    }
+    
+    // Рендер экзамена (имитация)
+    let examActive = false, examTimer, examAnswers = {}, examCurrent = 0;
+    function renderExam() {
+        if (!currentUser) return `<div class="card"><h3>🔐 Войдите, чтобы начать экзамен</h3></div>`;
+        if (examActive) {
+            let task = tasksDB[examCurrent];
+            return `<div class="card"><h2>Экзамен: задание ${examCurrent+1}/16</h2><div>${task.text}</div><input id="examAnswer" placeholder="Ответ"><button id="examNextBtn">Далее</button><p id="examTimer"></p></div>`;
+        } else {
+            return `<div class="card"><h2>🎯 Режим "Экзамен"</h2><p>Полная имитация ОГЭ: 16 заданий, 150 минут.</p><button class="btn" id="startExamBtn">Начать экзамен</button></div>`;
+        }
+    }
+    
+    function startExam() {
+        examActive = true;
+        examCurrent = 0;
+        examAnswers = {};
+        let timeLeft = 150 * 60;
+        const timerEl = document.getElementById('examTimer');
+        let interval = setInterval(() => {
+            if (!examActive) clearInterval(interval);
+            else {
+                let mins = Math.floor(timeLeft / 60);
+                let secs = timeLeft % 60;
+                if (timerEl) timerEl.innerText = `⏱️ Осталось: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                if (timeLeft <= 0) { clearInterval(interval); finishExam(); }
+                timeLeft--;
+            }
+        }, 1000);
+        examTimer = interval;
+        renderCurrentExamTask();
+    }
+    
+    function renderCurrentExamTask() {
+        if (examCurrent >= tasksDB.length) finishExam();
+        else {
+            let t = tasksDB[examCurrent];
+            document.getElementById('pageContent').innerHTML = `<div class="card"><h2>Экзамен: задание ${examCurrent+1}/16</h2><div>${t.text}</div><input id="examAnswer" placeholder="Введите ответ"><button id="examNextBtn" class="btn">Сохранить и далее</button><p id="examTimer"></p></div>`;
+            let btn = document.getElementById('examNextBtn');
+            btn.onclick = () => {
+                let ans = document.getElementById('examAnswer').value;
+                examAnswers[examCurrent] = ans;
+                examCurrent++;
+                renderCurrentExamTask();
+            };
+        }
+    }
+    function finishExam() {
+        examActive = false;
+        if (examTimer) clearInterval(examTimer);
+        let correctCount = 0;
+        for (let i=0; i<tasksDB.length; i++) {
+            if (examAnswers[i] && examAnswers[i].trim().toLowerCase() === tasksDB[i].correctAnswer.toLowerCase()) correctCount++;
+        }
+        alert(`Экзамен завершён! Вы набрали ${correctCount} из 16 первичных баллов.`);
+        if (currentUser) sessions[currentUser.login].completedExams++;
+        saveSessions();
+        renderPage('home');
+    }
+    
+    // Статистика (графики)
+    function renderStats() {
+        if (!currentUser) return `<div class="card"><h3>Войдите для просмотра статистики</h3></div>`;
+        let stats = getUserStats();
+        setTimeout(() => {
+            let ctx = document.getElementById('pieChart')?.getContext('2d');
+            if (ctx) new Chart(ctx, { type: 'pie', data: { labels: ['Решено', 'Осталось'], datasets: [{ data: [stats.solved, stats.totalTasks - stats.solved], backgroundColor: ['#4caf50', '#ddd'] }] } });
+            let barCtx = document.getElementById('barChart')?.getContext('2d');
+            if (barCtx) new Chart(barCtx, { type: 'bar', data: { labels: stats.perTask.map(t=>`№${t.id}`), datasets: [{ label: 'Успешность %', data: stats.perTask.map(t=>t.percent), backgroundColor: '#2c3e66' }] } });
+        }, 100);
+        return `
+            <div class="card"><h2>📈 Ваш прогресс</h2><p>Решено ${stats.solved}/${stats.totalTasks} (${Math.round(stats.percent)}%)</p><canvas id="pieChart" width="400" height="200"></canvas><canvas id="barChart" width="600" height="300"></canvas></div>
+            <div class="card"><h3>💡 Рекомендации</h3>${stats.recommendations.map(r=>`<div class="recommendation">⭐ ${r}</div>`).join('')}<button id="toCatalogBtnRec" class="btn">Перейти к каталогу</button></div>
+        `;
+    }
+    
+    function renderProfile() {
+        if (!currentUser) return `<div class="card"><h3>Войдите в профиль</h3><button id="showLoginFormBtn" class="btn">Вход / Регистрация</button></div>`;
+        return `<div class="card"><h2>👤 Личный кабинет: ${currentUser.login}</h2><p>Роль: ${currentUser.role}</p><p>Решено заданий: ${getUserStats().solved}</p><button id="resetProgressBtn" class="btn-outline">Сбросить прогресс</button></div>`;
+    }
+    
+    function renderTeacherPanel() {
+        if (!currentUser || currentUser.role !== 'teacher') return `<div class="card">Доступ только для учителей</div>`;
+        let groupStats = users.map(u => ({ login: u.login, solved: sessions[u.login]?.solvedTasks.length || 0 }));
+        return `<div class="card"><h2>Панель учителя</h2><table style="width:100%; border-collapse:collapse;"><tr><th>Ученик</th><th>Решено заданий</th></tr>${groupStats.map(s=>`<tr><td>${s.login}</td><td>${s.solved}</td></tr>`).join('')}</table><button id="exportCSV" class="btn">Экспорт в CSV</button></div>`;
+    }
+    
+    // Модальное окно входа
+    function showAuthModal() {
+        document.getElementById('pageContent').innerHTML = `
+            <div class="card"><h2>🔐 Авторизация</h2>
+                <input id="loginLogin" placeholder="Логин"><input id="loginPass" type="password" placeholder="Пароль"><button id="doLoginBtn" class="btn">Войти</button>
+                <hr><h3>Регистрация</h3>
+                <input id="regLogin" placeholder="Логин"><input id="regEmail" placeholder="Email"><input id="regPass" type="password" placeholder="Пароль"><button id="doRegBtn" class="btn">Зарегистрироваться</button>
+                <p id="authMsg"></p>
+            </div>`;
+        document.getElementById('doLoginBtn').onclick = () => {
+            if (loginUser(document.getElementById('loginLogin').value, document.getElementById('loginPass').value)) { location.reload(); }
+            else document.getElementById('authMsg').innerText = 'Ошибка входа';
+        };
+        document.getElementById('doRegBtn').onclick = () => {
+            if (registerUser(document.getElementById('regLogin').value, document.getElementById('regEmail').value, document.getElementById('regPass').value)) { alert('Регистрация успешна, войдите'); }
+            else alert('Логин занят');
+        };
+    }
+    
+    // Навигация и динамические обработчики
+    function renderPage(page) {
+        let content = '';
+        if (page === 'home') content = renderHome();
+        else if (page === 'catalog') content = renderCatalog();
+        else if (page === 'exam') content = renderExam();
+        else if (page === 'stats') content = renderStats();
+        else if (page === 'profile') content = renderProfile();
+        else if (page === 'teacher') content = renderTeacherPanel();
+        document.getElementById('pageContent').innerHTML = content;
+        // Привязка событий после рендера
+        if (page === 'catalog') {
+            document.getElementById('applyFilterBtn')?.addEventListener('click', () => renderPage('catalog'));
+            document.querySelectorAll('.solve-task-btn').forEach(btn => btn.addEventListener('click', (e) => { let id = btn.getAttribute('data-id'); renderPage('taskSolve', id); }));
+        }
+        if (page === 'home') document.getElementById('goToCatalogBtn')?.addEventListener('click', () => renderPage('catalog'));
+        if (page === 'exam') document.getElementById('startExamBtn')?.addEventListener('click', startExam);
+        if (page === 'stats') document.getElementById('toCatalogBtnRec')?.addEventListener('click', () => renderPage('catalog'));
+        if (page === 'profile') document.getElementById('resetProgressBtn')?.addEventListener('click', () => { if(confirm('Сбросить прогресс?')){ sessions[currentUser.login].solvedTasks = []; saveSessions(); renderPage('profile'); } });
+        if (page === 'teacher') document.getElementById('exportCSV')?.addEventListener('click', () => alert('CSV экспорт (можно реализовать)'));
+    }
+    window.renderPage = renderPage;
+    window.renderTaskSolve = (taskId) => {
+        let task = tasksDB.find(t=>t.id==taskId);
+        document.getElementById('pageContent').innerHTML = renderTaskSolve(taskId);
+        document.getElementById('submitAnswerBtn').onclick = () => {
+            let ans = task.answerType === 'program' ? document.getElementById('codeAnswer')?.value : document.getElementById('shortAnswer')?.value;
+            let correct = checkAnswer(taskId, ans);
+            document.getElementById('resultMsg').innerHTML = `<div class="result-badge">${correct ? '✅ Правильно!' : '❌ Неправильно. Попробуйте снова.'}</div>`;
+        };
+        document.getElementById('runCodeBtn')?.addEventListener('click', () => {
+            let code = document.getElementById('codeAnswer').value;
+            document.getElementById('codeOutput').innerText = "🚀 Вывод (симуляция):\n" + (code.includes('print') ? code : "Запуск кода (имитация)");
+        });
+        document.getElementById('explainBtn').onclick = () => {
+            let expDiv = document.getElementById('explanationArea');
+            expDiv.innerHTML = `<p>📘 Пояснение: Правильный ответ: ${task.correctAnswer}. Рекомендуем повторить тему.</p>`;
+            expDiv.classList.remove('hidden');
+        };
+        document.getElementById('backToCatalog').onclick = () => renderPage('catalog');
+    };
+    
+    // Глобальная навигация по кнопкам в шапке
+    document.querySelectorAll('[data-page]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            let page = btn.getAttribute('data-page');
+            if (page === 'taskSolve') return;
+            if (page === 'teacher' && (!currentUser || currentUser.role !== 'teacher')) { alert('Нет прав учителя'); return; }
+            renderPage(page);
+        });
+    });
+    document.getElementById('loginBtn').onclick = () => showAuthModal();
+    document.getElementById('logoutBtn').onclick = () => { currentUser = null; location.reload(); };
+    // Обновление UI после входа
+    if (currentUser) {
+        document.getElementById('userNameDisplay').innerText = currentUser.login;
+        document.getElementById('loginBtn').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        if (currentUser.role === 'teacher') document.querySelector('.teacher-only').classList.remove('hidden');
+    } else {
+        document.getElementById('userNameDisplay').innerText = 'Гость';
+    }
+    renderPage('home');
+</script>
+</body>
+</html>
